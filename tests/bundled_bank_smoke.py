@@ -33,12 +33,12 @@ with sync_playwright() as playwright:
     response = context.request.get(URL + '/api/questions')
     assert response.status == 200
     payload = response.json()
-    assert len(payload['questions']) == 150
-    assert len({q['id'] for q in payload['questions']}) == 150
+    assert len(payload['questions']) == 1000
+    assert len({q['id'] for q in payload['questions']}) == 1000
     by_id = {q['id']: q for q in payload['questions']}
 
     page.goto(URL + '/setup')
-    expect(page.locator('.bank-status')).to_contain_text('150 câu hỏi')
+    expect(page.locator('.bank-status')).to_contain_text('1000 câu hỏi')
     page.get_by_role('button', name='TÔI ĐÃ SẴN SÀNG').click()
     expect(page).to_have_url(URL + '/game')
     first = saved_round(page)['questions']

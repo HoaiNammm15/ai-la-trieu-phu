@@ -110,12 +110,12 @@ test('every stage is sampled across seeded rounds and saved snapshots retain the
   assert.notEqual(saved[0].question, bank[index].question);
 });
 
-test('the bundled bank contains 150 complete, distinct, classified questions', async () => {
+test('the bundled bank contains 1000 complete, distinct, classified questions', async () => {
   const bank = JSON.parse(await readFile(new URL('../src/data/questions-bank.json', import.meta.url), 'utf8'));
   validateQuestionBank(bank);
-  assert.equal(bank.length, 150);
-  assert.deepEqual(bank.map(q => q.id), Array.from({ length: 150 }, (_, i) => i + 1));
-  assert.equal(new Set(bank.map(q => JSON.stringify([q.question, q.answers]).normalize('NFC').toLocaleLowerCase('vi'))).size, 150);
+  assert.equal(bank.length, 1000);
+  assert.deepEqual(bank.map(q => q.id), Array.from({ length: 1000 }, (_, i) => i + 1));
+  assert.equal(new Set(bank.map(q => q.question.normalize('NFC').trim().toLocaleLowerCase('vi'))).size, 1000);
   assert.ok(bank.every(q => !q.question.includes('\uFFFD') && q.answers.every(a => !a.includes('\uFFFD'))));
   assert.equal(new Set(bank.map(q => q.level)).size, 15);
 });
@@ -134,7 +134,7 @@ function response() {
     status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; }, send(body) { this.body = body; return this; } };
 }
 
-test('API serves the 150-question bundled bank without credentials and rejects writes', async () => {
+test('API serves the 1000-question bundled bank without credentials and rejects writes', async () => {
   const previous = process.env.GOOGLE_SHEET_ID;
   delete process.env.GOOGLE_SHEET_ID;
   try {
@@ -142,7 +142,7 @@ test('API serves the 150-question bundled bank without credentials and rejects w
     await questionHandler({ method: 'GET' }, res);
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.source, 'demo');
-    assert.equal(res.body.questions.length, 150);
+    assert.equal(res.body.questions.length, 1000);
     validateQuestions(res.body.questions);
     assert.equal(res.body.questions[0].speechVersion.length, 64);
     const write = response();
