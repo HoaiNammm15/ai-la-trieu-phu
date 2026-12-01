@@ -46,7 +46,7 @@
 .studio-game .stage-controls > div { background: #0a153482; padding: 2px 4px; border: 1px solid #7193ca26; border-radius: 7px; }
 .studio-game .stage-controls button { font-size: 9px; min-height: 24px; }
 .studio-game .stage-controls button.active { background: #3b5880; }
-.studio-question-dock { position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; }
+.studio-question-dock { position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; max-height: calc(100dvh - var(--studio-header) - 68px); overflow-y: auto; }
 .studio-game .dialogue-box { margin: 0 0 8px; padding: 10px 14px; gap: 11px; background: #0d1b39db; border-color: #5376b14d; border-radius: 11px; }
 .studio-game .dialogue-avatar { width: 30px; height: 30px; border-radius: 10px; }
 .studio-game .dialogue-avatar svg { width: 18px; }

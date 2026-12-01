@@ -63,10 +63,12 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Toàn cảnh', exact=True).click()
     page.get_by_role('button', name='MC nhắc lại câu hỏi').click()
     expect(page.locator('.dialogue-copy p')).to_contain_text(QUESTIONS[0]['question'])
-    page.locator('.answer').nth(1).click()
+    first_correct = QUESTIONS[0]['correct']
+    first_wrong = (first_correct + 1) % 4
+    page.locator('.answer').nth(first_correct).click()
     page.get_by_role('button', name='CHỐT ĐÁP ÁN').click()
     page.get_by_role('button', name='Suy nghĩ thêm').click()
-    expect(page.locator('.answer').nth(1)).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('.answer').nth(first_correct)).to_have_attribute('aria-pressed', 'true')
 
     page.get_by_role('button', name=re.compile('Hỏi khán giả,')).click()
     expect(page.locator('.chart-column')).to_have_count(4)
@@ -79,9 +81,9 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Cúp máy & trở lại').click()
     page.get_by_role('button', name=re.compile('50:50,')).click()
     expect(page.locator('.answer-hidden')).to_have_count(2)
-    assert not page.locator('.answer').nth(1).is_disabled()
-    lock(page, 1)
-    expect(page.locator('.answer-correct')).to_contain_text('Chiếc hài')
+    assert not page.locator('.answer').nth(first_correct).is_disabled()
+    lock(page, first_correct)
+    expect(page.locator('.answer-correct')).to_contain_text(QUESTIONS[0]['answers'][first_correct])
     page.get_by_role('button', name='Câu tiếp theo').click()
     expect(page.locator('#current-question')).to_have_text(QUESTIONS[1]['question'])
     expect(page.locator('.lifeline-buttons button.used')).to_have_count(3)
@@ -95,7 +97,7 @@ with sync_playwright() as p:
     print('PASS: setup, camera, repeat, confirmation, lifelines, session restore, stopping')
 
     start_game(page)
-    lock(page, 0)
+    lock(page, first_wrong)
     expect(page.locator('.answer-wrong')).to_have_count(1)
     expect(page.locator('.answer-correct')).to_have_count(1)
     page.get_by_role('button', name='Xem kết quả').click()
